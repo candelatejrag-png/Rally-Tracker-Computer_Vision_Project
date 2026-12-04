@@ -1,8 +1,4 @@
-"""Offline camera calibration, following Practice 2 (part A) step by step.
-
-Run it BEFORE the main program:
-
-    python calibrate_camera.py
+"""Offline camera calibration
 
 It uses the chessboard photos stored in the project folder
 ``calibration/images/`` (jpg, jpeg or png). The steps are the ones of the
@@ -259,7 +255,7 @@ def main() -> None:
     print("Calibration resolution (width, height):\n", image_size)
 
     # ------------------------------------------------------------------
-    # Extra step (not in the practice): error of each photo
+    # Extra step: error of each photo
     # ------------------------------------------------------------------
     # cv2.projectPoints(3D points, rvec, tvec, K, dist) returns where the
     # board corners SHOULD appear with the calibrated model; the distance to
@@ -275,7 +271,7 @@ def main() -> None:
         print(f"  {name}: {err:.2f}{flag}")
 
     # ------------------------------------------------------------------
-    # Extra step (not in the practice): does the result make sense?
+    # Extra step: does the result make sense?
     # ------------------------------------------------------------------
     print("\nSanity checks:")
     warnings = sanity_check(intrinsics, dist_coeffs, rvecs, tvecs, valid_corners, image_size, rms)
@@ -292,7 +288,7 @@ def main() -> None:
     write_image(os.path.join(results_folder, "undistorted_0.png"), np.hstack([imgs[0], undistorted]))
 
     # ------------------------------------------------------------------
-    # Extra step (not in the practice): save the result for main.py
+    # Extra step: save the result for main.py
     # ------------------------------------------------------------------
     # np.savez(path, name=array, ...) stores several arrays in one file;
     # np.load(path) gives them back by name.

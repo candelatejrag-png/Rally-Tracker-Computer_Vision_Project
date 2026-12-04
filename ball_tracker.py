@@ -1,12 +1,12 @@
 """Volleyball detector + tracker (fixed camera, known ball, classical vision).
 
 Detection (every frame):
-    blur -> MOG2 foreground mask (what moves)        [Practice 5, part B]
-         -> HSV colour mask (what is ball-coloured)   [Practice 1, part B]
-         -> combine + morphology                      [Practice 3, part B]
-         -> contours + size/shape filters             [new]
+    blur -> MOG2 foreground mask (what moves)        
+         -> HSV colour mask (what is ball-coloured)   
+         -> combine + morphology                      
+         -> contours + size/shape filters             
 Tracking:
-    Kalman filter with state [x, y, vx, vy]           [Practice 5, part D]
+    Kalman filter with state [x, y, vx, vy]           
     adapted in three ways: (1) the measurement comes from our detector
     instead of MeanShift, (2) dt is the real time between frames instead of
     1 frame, (3) when there is no detection the filter only predicts, like
@@ -524,7 +524,7 @@ class BallTracker:
             # showed real motion (a held ball is never still for long); this
             # stops the track from sticking to a static ball-coloured object.
             allow_still = (t - self._last_motion_t) <= cfg.still_grace_s
-            # NEW: MOG2 can miss a ball that IS moving (a pale ball over a white
+            # MOG2 can miss a ball that IS moving (a pale ball over a white
             # wall looks like a 'shadow'; the contact zone is visited so often
             # that it enters the background). A 'still' blob lying right where
             # the Kalman filter expects the ball is accepted: it is on the path.
@@ -551,7 +551,7 @@ class BallTracker:
             if chosen.moving or self._last_motion_t is None:
                 self._last_motion_t = t
             if self._is_stuck(t, chosen):
-                # NEW: what we follow has barely moved for a while: a flying
+                # what we follow has barely moved for a while: a flying
                 # ball never does that, a chin or a hand does. Let it go so the
                 # search can find the real ball again.
                 self._drop_track()

@@ -1,12 +1,11 @@
 """Ball speed in pixels per second (and an approximate km/h).
 
-New module (not in the practices). Key points:
-    * Speed = distance / TIME BETWEEN FRAMES. The times are the frame
-      timestamps (video time or capture time), never the processing FPS.
-    * Only REAL detections are used. Predicted positions come from the
-      Kalman model itself, so using them would "measure" our own assumption.
-    * Noise is reduced twice: a straight-line least-squares fit over a short
-      time window, then an exponential moving average.
+ Speed = distance / TIME BETWEEN FRAMES. The times are the frame
+    timestamps (video time or capture time), never the processing FPS.
+ Only REAL detections are used. Predicted positions come from the
+    Kalman model itself, so using them would "measure" our own assumption.
+ Noise is reduced twice: a straight-line least-squares fit over a short
+    time window, then an exponential moving average.
 """
 
 from collections import deque

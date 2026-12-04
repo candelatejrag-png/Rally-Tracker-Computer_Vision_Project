@@ -1,8 +1,5 @@
 """Video input/output: camera or file in, annotated video out, FPS meter.
 
-Reused: the camera loop of Lab_Project/src/test.py (cv2.VideoCapture with
-CAP_DSHOW on Windows, frame size request) and cv2.VideoWriter from
-Practice 5 (task B.4).
 
 Important idea of this module: there are TWO different clocks.
     * Frame time  -> WHEN each image was taken. Used for physics (speed,
@@ -28,9 +25,6 @@ def open_camera(index: int, width: int, height: int) -> cv2.VideoCapture:
         cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)  # avoids slow start/warnings
     else:
         cap = cv2.VideoCapture(index)
-        # NEW: ask for compressed MJPG frames. Many laptop webcams send raw
-    # (YUY2) frames by default and, at 1280x720 or more, the USB link only
-    # allows 5-10 fps in that format; with MJPG they reach 30 fps.
     cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)

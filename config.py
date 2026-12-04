@@ -1,6 +1,6 @@
 """Central configuration of the volleyball vision project.
 
-Every value that depends on OUR recording (camera position, jersey colours,
+Every value that depends on our recording (camera position, jersey colours,
 ball colour, floor line) lives here so that it can be tuned without
 touching the algorithms. Positions are stored as FRACTIONS of the frame
 (0.0 - 1.0) so they stay valid if the resolution changes.
@@ -15,11 +15,11 @@ from typing import List, Optional, Tuple
 
 @dataclass
 class CalibrationConfig:
-    """Camera calibration files and chessboard description (Practice 2)."""
+    """Camera calibration files and chessboard description."""
 
     images_dir: str = "calibration/images"   # chessboard photos (jpg/png)
     file: str = "calibration/calibration.npz"
-    # Number of INNER corners of the chessboard, as in Practice 2.
+    # Number of INNER corners of the chessboard.
     chessboard_shape: Tuple[int, int] = (10, 7)
     square_size_mm: float = 15.0
 
@@ -52,7 +52,7 @@ class JerseyConfig:
 class SequenceConfig:
     """Sequence decoder (security system: information extraction)."""
 
-    valid_sequence: Tuple[int, ...] = (2, 4, 9, 7)
+    valid_sequence: Tuple[int, ...] = (7, 4, 2, 4)
     confirm_frames: int = 12   # identical consecutive readings to accept
     release_frames: int = 15   # empty frames needed before the next player
     allow_repeats: bool = False  # same number twice in a row is ignored
@@ -70,12 +70,9 @@ class BallConfig:
     # "color": colour only.  "motion": movement only (e.g. white ball).
     mode: str = "motion+color"
     # List of HSV ranges (OpenCV: H 0-179, S 0-255, V 0-255) joined with OR.
-    # Our ball is red, white and green. Only the two SATURATED colours are
-    # searched: white (low saturation) also appears in walls, whiteboards,
-    # doors and shirts, so it is left out and the closing below fills the
-    # white panels. Red needs two ranges because its hue wraps around 0/180
-    # (same as red_mask_1 + red_mask_2 in Practice 1). Starting values: measure
-    # yours with tools/hsv_tuner.py (one colour at a time) and adjust.
+    # Our ball is red, white and green. Red needs two ranges because its 
+    # hue wraps around 0/180. 
+    
     hsv_ranges: List[Tuple[Tuple[int, int, int], Tuple[int, int, int]]] = field(
         default_factory=lambda: [
                        ((0, 100, 60), (14, 255, 255)),    # red: our camera sees it orange-ish (H~13); wood floors are H>=15
@@ -83,7 +80,7 @@ class BallConfig:
             ((60, 70, 50), (90, 255, 255)),    # green: ball H~76; wall H~40-47 stays out
         ]
     )
-    # MOG2 background subtractor (Practice 5, part B).
+    # MOG2 background subtractor.
     mog2_history: int = 300
     mog2_var_threshold: float = 25.0
     warmup_frames: int = 10
@@ -93,13 +90,11 @@ class BallConfig:
     min_circularity: float = 0.45   # 1.0 = perfect circle; blur lowers it
     max_elongation: float = 3.0     # long side / short side (motion blur)
     close_ksize: int = 9            # closing kernel: fills the white panels between red and green
-    # NEW (keep-ups): judge the shape on the convex hull of each blob, so a
-    # ball seen as separate red/green crescents still counts as a disc. A
-    # capsule smeared by motion blur (elongation 3) has hull circularity ~0.69.
+    
     shape_on_hull: bool = False
     min_hull_circularity: float = 0.65
     min_solidity: float = 0.45      # blob area / hull area (only with shape_on_hull)    
-    # NEW (keep-ups): route B checks moving discs with the normal HSV ranges
+    # route B checks moving discs with the normal HSV ranges
     # instead of the loose ones (skin passes the loose ones when it is close).
     color_check_strict: bool = False    
     # Route B (moving discs): fraction of red/green pixels a moving disc
@@ -111,14 +106,9 @@ class BallConfig:
     loose_sv_min: Tuple[int, int] = (35, 40)
     # Real size of the ball: it is our ruler to convert pixels <-> metres.
     ball_diameter_m: float = 0.21   # official ball: 65-67 cm circumference
-    # If you measured a fixed scale yourself (pixels per metre, full-res
-    # frame, in the plane where the ball moves) put it here. None = estimate
-    # it continuously from the apparent ball diameter.
+    
     fixed_px_per_m: Optional[float] = None
-    # NEW (keep-ups): measure px/m from the curvature of the free flights
-    # (gravity) instead of the ball size. Works at any distance to the camera
-    # and any resolution. Used when fixed_px_per_m is None; until enough clean
-    # flights are seen, the ball size is used.
+    
     gravity_scale: bool = False
     gravity_window: int = 9          # positions per parabola fit (~0.3 s at 30 fps)
     gravity_min_fits: int = 8        # clean fits needed before trusting it
@@ -129,10 +119,10 @@ class BallConfig:
     # Same idea for the closing kernel of route A: size = close_frac * ball
     # radius (None = always close_ksize).
     close_frac: Optional[float] = None
-    # NEW (keep-ups): a blob that MOG2 calls still is still accepted if it lies
+    # A blob that MOG2 calls still is accepted if it lies
     # within this many ball radii of the Kalman prediction (None = never).
     still_on_path_frac: Optional[float] = None
-    # NEW (keep-ups): drop the track if, during stuck_window_s, everything it
+    # Drop the track if, during stuck_window_s, everything it
     # followed stayed inside stuck_frac ball radii (a chin, a hand), so the
     # search can pick up the real ball. None = never.
     stuck_window_s: Optional[float] = None
@@ -146,9 +136,9 @@ class BallConfig:
     still_grace_s: float = 3.0      # max time following a blob that shows no motion
     # A player is 'near' if this fraction of a window around the ball moves.
     player_fg_fraction: float = 0.05
-    # Kalman noise (Practice 5, part D). accel_std: how violently the ball
-    # may change velocity (px/s^2, proc image). Bigger = follows hits faster
-    # but smooths less. measurement_noise: detection jitter in px.
+    # Kalman noise. accel_std: how violently the ball may change velocity 
+    # (px/s^2, proc image). Bigger = follows hits faster but smooths
+    # less. measurement_noise: detection jitter in px.
     kalman_accel_std: float = 3000.0
     kalman_measurement_noise: float = 2.0
 
@@ -161,7 +151,7 @@ class SpeedConfig:
     min_samples: int = 3        # measured samples needed inside the window
     ema_alpha: float = 0.6      # 1 = no smoothing, small = heavy smoothing
     hold_s: float = 0.20        # keep showing last value this long w/o data
-    show_kmh: bool = True       # approximate, see README (hypotheses)
+    show_kmh: bool = True      
 
 
 @dataclass
@@ -210,19 +200,13 @@ def make_config() -> Config:
     cfg.ball.shape_on_hull = True
     cfg.ball.color_check_strict = True
     cfg.ball.min_color_fraction = 0.08  # ball ~25% red/green; face/arms ~0%
-    # Colours: two lightings seen so far.
-    #  * home video (tests/WIN_20261130_23_31_46_Pro.mp4, ceiling lamp): the
-    #    ball looks PALE: red H 169-177 S 43-91, green H 83-103 S 41-96.
-    #  * first tuning: red seen orange-ish (H ~13), saturated.
-    # Skin H 1-11 S ~46 and wood floor H 12-15 S 76-97 stay out of the low
-    # red range thanks to S >= 100. Blue shirt (H >= 110) is out of green.
+    
     cfg.ball.hsv_ranges = [
         ((0, 100, 60), (14, 255, 255)),     # red, orange-ish and saturated
         ((163, 40, 90), (179, 255, 255)),   # red/pink, also pale
         ((60, 40, 50), (105, 255, 255)),    # green, also pale
     ]
-    # Scale from GRAVITY (see GravityScale in ball_tracker.py). Do NOT fix
-    # px/m: it changes with the distance to the camera and the resolution
+    # Scale from GRAVITY it changes with the distance to the camera and the resolution
     # (home: ~690 px/m at 1920x1080; class: the player is much farther).
     # The apparent ball size is not usable either: only the red/green
     # panels are segmented (white ones vanish on a white wall/whiteboard),

@@ -4,13 +4,6 @@ Pipeline inside the on-screen reading region (ROI):
     grey -> Gaussian blur -> Otsu threshold -> polarity fix -> morphology
     -> connected components -> geometric filters -> template matching.
 
-Reused from the practices:
-    * Practice 1: colour-space conversion and binary masks.
-    * Practice 3: Gaussian smoothing before thresholding, binarisation and
-      morphological opening/closing (there implemented by hand as
-      custom_erode/custom_dilate; here the equivalent cv2.morphologyEx).
-New: Otsu threshold, connected components and template matching, explained
-where they are used.
 """
 
 from dataclasses import dataclass, field
@@ -149,8 +142,8 @@ class JerseyReader:
         if gray.std() < self.cfg.min_contrast:
             return None
 
-        # NEW - Otsu threshold. Problem: a fixed threshold (as in Practice 3's
-        # binarize) breaks when the room lighting or the shirt colour changes.
+        # Otsu threshold. Problem: a fixed threshold breaks when the room 
+        # lighting or the shirt colour changes.
         # Otsu looks at the grey histogram of THIS region and picks the
         # threshold that best separates it into two groups (digit / fabric)
         # by maximising the variance between both groups.
@@ -180,14 +173,10 @@ class JerseyReader:
         cfg = self.cfg
         roi_h, roi_w = bw.shape
 
-        # NEW - connected components. Groups touching white pixels into blobs
+        # Connected components. Groups touching white pixels into blobs
         # and, unlike an outer contour, keeps the HOLES of 0, 4, 6, 8, 9 which
         # are essential to tell digits apart.
-        # cv2.connectedComponentsWithStats(mask, connectivity) returns:
-        #   n      number of labels (label 0 is the background),
-        #   labels image where each pixel holds the id of its blob,
-        #   stats  per blob [x, y, width, height, area],
-        #   centroids (unused).
+        
         n, labels, stats, _ = cv2.connectedComponentsWithStats(bw, connectivity=8)
         blobs = []
         for i in range(1, n):
@@ -225,7 +214,7 @@ class JerseyReader:
     def classify(self, mask: np.ndarray) -> Tuple[int, float]:
         """Return (digit, score) of the best matching template.
 
-        NEW - template matching. Each candidate is resized to the template
+        Template matching. Each candidate is resized to the template
         size and compared with every stored template using normalised
         cross-correlation: cv2.matchTemplate(image, template, method) slides
         the template over the image and returns a map of similarity values.

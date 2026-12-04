@@ -1,7 +1,6 @@
 """Sequence decoder: memorises four jersey numbers and validates their order.
 
-This is a small state machine (new with respect to the practices; it only
-uses plain Python). It receives ONE reading per frame (a number or None) and
+This is a small state machine. It receives ONE reading per frame (a number or None) and
 solves three problems:
 
     1. Noise      -> a number is accepted only after `confirm_frames`

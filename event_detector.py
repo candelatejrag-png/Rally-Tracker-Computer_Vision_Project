@@ -230,8 +230,7 @@ class EventDetector:
         min_up = cfg.keepup_min_up_mps * self._ppm
         # The ball ARRIVED going down, and mostly DOWN (in keep-ups it falls
         # almost vertically onto the hands). A tracker that jumps sideways
-        # between hands and arms (e.g. while the player throws the ball up to
-        # start) moves mostly sideways, so it cannot fake a touch.
+        # between hands and arms moves mostly sideways, so it cannot fake a touch.
         falling = vb[1] > min_up and vb[1] > abs(vb[0])
         if va[1] < -min_up and not falling:
             # Leaves upwards but did not arrive falling: the player threw the
@@ -248,8 +247,8 @@ class EventDetector:
             # Big change: the ball was FALLING and almost stops -> caught.
             # (A slow ball that was going up is just the top of a flight.)
             self._end_streak(s, "caught", out)
-        # Otherwise (pushed sideways / down, e.g. a bad touch) we do not
-        # count it; if the ball then falls, the floor rules end the streak.
+        # Otherwise we do not count it; if the ball then falls, 
+        # the floor rules end the streak.
 
     # ------------------------------------------------------------------ #
     def update(self, result: TrackResult, t: float, frame_index: int) -> List[Event]:
@@ -283,8 +282,7 @@ class EventDetector:
         # The camera may not see the floor: the centre of the ball under
         # the floor line already means the streak is lost.
         # Only if this point continues the ball's path: a detection that
-        # suddenly appears far away (e.g. something in a bottom corner)
-        # must not end the streak.
+        # suddenly appears far away must not end the streak.
         # A falling ball CROSSES the line: some earlier point of this same
         # continuous trajectory must be above it (a track that is born
         # down there, e.g. something moving at the bottom, is not the ball).

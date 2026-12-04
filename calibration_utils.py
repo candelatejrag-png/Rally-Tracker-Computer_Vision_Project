@@ -1,13 +1,9 @@
 """Load the offline calibration and correct the distortion of the video.
 
-The calibration itself is done by calibrate_camera.py (Practice 2, part A).
+The calibration itself is done by calibrate_camera.py.
 This module is what main.py uses afterwards. The correction follows
-Practice 2, part B (question B.1): build the maps once with
-initUndistortRectifyMap and apply them to every frame with cv2.remap. The
-practice used the fisheye version (cv2.fisheye.initUndistortRectifyMap)
-because that camera had a fisheye lens; ours is a normal camera calibrated
-with cv2.calibrateCamera, so the non-fisheye cv2.initUndistortRectifyMap is
-used with the same arguments.
+this process: build the maps once withinitUndistortRectifyMap and 
+apply them to every frame with cv2.remap.
 """
 
 from typing import Tuple
@@ -37,7 +33,7 @@ class Undistorter:
         cal_w, cal_h = calibration["image_size"]
         w, h = frame_size
 
-        # NEW (not in the practice): the intrinsic matrix is expressed in
+        # NEW: the intrinsic matrix is expressed in
         # pixels of the calibration resolution. If the video has another
         # resolution with the same aspect ratio, fx and cx scale with the
         # width and fy and cy with the height. The distortion coefficients
@@ -49,8 +45,6 @@ class Undistorter:
             intrinsics[0, :] *= w / cal_w
             intrinsics[1, :] *= h / cal_h
 
-        # Same call as in Practice 2 (B.1): identity rotation and the same
-        # intrinsics for the corrected image.
         dim = (w, h)
         self.map1, self.map2 = cv2.initUndistortRectifyMap(
             intrinsics, calibration["dist_coeffs"], np.eye(3), intrinsics, dim, cv2.CV_16SC2)
