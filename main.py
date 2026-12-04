@@ -46,7 +46,6 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--record", default="output/demo.mp4", help="annotated output video")
     p.add_argument("--no-record", action="store_true")
     p.add_argument("--events", help="events CSV path")
-    p.add_argument("--no-display", action="store_true", help="run without windows (tests)")
     p.add_argument("--max-frames", type=int, default=0)
     return p.parse_args(argv)
 
@@ -109,15 +108,14 @@ def run(args: argparse.Namespace, cfg: Optional[Config] = None) -> dict:
         writer = LazyVideoWriter(args.record, fps=source.fps if source.is_file else None)
 
     window = "Volleyball vision"
-    if not args.no_display:
-        cv2.namedWindow(window, cv2.WINDOW_NORMAL)
+    cv2.namedWindow(window, cv2.WINDOW_NORMAL)
 
-        def on_mouse(event, x, y, flags, param):
-            """NEW: left click sets the floor line at that height (fraction of the frame)."""
-            if event == cv2.EVENT_LBUTTONDOWN:
-                cfg.events.floor_y = y / float(h)
-                print(f"Floor line set at {cfg.events.floor_y:.2f} of the frame height")
-        cv2.setMouseCallback(window, on_mouse)
+    def on_mouse(event, x, y, flags, param):
+        """NEW: left click sets the floor line at that height (fraction of the frame)."""
+        if event == cv2.EVENT_LBUTTONDOWN:
+            cfg.events.floor_y = y / float(h)
+            print(f"Floor line set at {cfg.events.floor_y:.2f} of the frame height")
+    cv2.setMouseCallback(window, on_mouse)
 
     unlocked = args.skip_security
     debug, paused = False, False
@@ -156,32 +154,31 @@ def run(args: argparse.Namespace, cfg: Optional[Config] = None) -> dict:
             writer.write(view, t)
         stats["frames"] += 1
 
-        if not args.no_display:
-            cv2.imshow(window, view)
-            if debug and unlocked:
-                for name, img in tracker.debug.items():
-                    if img is not None:
-                        cv2.imshow(name, img)
-            while True:
-                key = cv2.waitKey(1 if not paused else 50) & 0xFF
-                if key == ord(" "):
-                    paused = not paused
-                elif key == ord("d"):
-                    debug = not debug
-                elif key == ord("p"):
-                    save_stages("output/stages", raw, frame, reading, tracker if unlocked else None, view)
-                elif key == ord("r"):
-                    # Full reset: forget the sequence and lock the tracker.
-                    decoder.reset()
-                    unlocked = False
-                    tracker = BallTracker(cfg.ball)
-                    speed_est = SpeedEstimator(cfg.speed)
-                elif key == ord("n"):
-                    events.reset_counts()   # start a new session (counters to 0)
-                if not paused or key in (ord("q"), 27):
-                    break
-            if key in (ord("q"), 27):
+        cv2.imshow(window, view)
+        if debug and unlocked:
+            for name, img in tracker.debug.items():
+                if img is not None:
+                    cv2.imshow(name, img)
+        while True:
+            key = cv2.waitKey(1 if not paused else 50) & 0xFF
+            if key == ord(" "):
+                paused = not paused
+            elif key == ord("d"):
+                debug = not debug
+            elif key == ord("p"):
+                save_stages("output/stages", raw, frame, reading, tracker if unlocked else None, view)
+            elif key == ord("r"):
+                # Full reset: forget the sequence and lock the tracker.
+                decoder.reset()
+                unlocked = False
+                tracker = BallTracker(cfg.ball)
+                speed_est = SpeedEstimator(cfg.speed)
+            elif key == ord("n"):
+                events.reset_counts()   # start a new session (counters to 0)
+            if not paused or key in (ord("q"), 27):
                 break
+        if key in (ord("q"), 27):
+            break
         if args.max_frames and stats["frames"] >= args.max_frames:
             break
         ok, raw, t = source.read()
@@ -190,8 +187,7 @@ def run(args: argparse.Namespace, cfg: Optional[Config] = None) -> dict:
     logger.close()
     if writer is not None:
         writer.release()
-    if not args.no_display:
-        cv2.destroyAllWindows()
+    cv2.destroyAllWindows()
 
     hist = fps_meter.history
     stats.update({
