@@ -52,7 +52,7 @@ class JerseyConfig:
 class SequenceConfig:
     """Sequence decoder (security system: information extraction)."""
 
-    valid_sequence: Tuple[int, ...] = (2, 4, 9, 7)
+    valid_sequence: Tuple[int, ...] = (7, 4, 2, 4)
     confirm_frames: int = 12   # identical consecutive readings to accept
     release_frames: int = 15   # empty frames needed before the next player
     allow_repeats: bool = False  # same number twice in a row is ignored
